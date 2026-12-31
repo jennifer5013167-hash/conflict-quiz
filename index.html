@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>個人衝突處理風格量表（限時 10 分鐘）</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background-color: #f4f6f9;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      color: #2c3e50;
+    }
+    .quiz-container {
+      background: #fff;
+      width: 100%;
+      max-width: 640px;
+      padding: 32px;
+      border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    }
+    .title {
+      text-align: center;
+      margin-top: 0;
+      color: #1a252f;
+    }
+    .intro-box {
+      background: #f8fafc;
+      border-left: 4px solid #3498db;
+      padding: 16px 20px;
+      border-radius: 6px;
+      margin: 20px 0 24px;
+      line-height: 1.7;
+    }
+    .input-group {
+      margin-bottom: 20px;
+    }
+    .input-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #34495e;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-group input:focus {
+      border-color: #3498db;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #edf2f7;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .progress-info {
+      font-size: 15px;
+      font-weight: bold;
+      color: #555;
+    }
+    .section-badge {
+      display: inline-block;
+      background: #e8f4fd;
+      color: #2980b9;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-right: 8px;
+    }
+    .timer {
+      font-size: 17px;
+      font-weight: bold;
+      color: #2c3e50;
+      background: #eaf2f8;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer.warning {
+      color: #fff;
+      background: #e74c3c;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.75; }
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #edf2f7;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: #3498db;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .question {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 22px;
+      line-height: 1.5;
+      min-height: 60px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-btn {
+      padding: 13px 18px;
+      font-size: 16px;
+      text-align: left;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .option-btn:hover {
+      border-color: #3498db;
+      background: #f0f8ff;
+    }
+    .option-btn.selected {
+      border-color: #3498db;
+      background: #e1f0fa;
+      font-weight: bold;
+      color: #1f618d;
+    }
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #edf2f7;
+    }
+    .btn {
+      padding: 10px 22px;
+      font-size: 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    .btn-primary {
+      background: #3498db;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #2980b9;
+    }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #4a5568;
+    }
+    .btn-secondary:hover {
+      background: #cbd5e0;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-full {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+    }
+    .result-box {
+      text-align: center;
+      padding: 28px 10px;
+    }
+    .check-icon {
+      width: 68px;
+      height: 68px;
+      background: #e8f8f0;
+      color: #27ae60;
+      border-radius: 50%;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 36px;
+      margin-bottom: 16px;
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 5px solid #e2e8f0;
+      border-top-color: #3498db;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 18px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .error-msg {
+      color: #e74c3c;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <!-- 1. 開始畫面 -->
+    <div id="start-screen">
+      <h1 class="title">個人衝突處理風格量表</h1>
+      <div class="intro-box">
+        <p style="margin: 0 0 8px;"><strong>測驗說明：</strong></p>
+        <ul style="margin: 0; padding-left: 20px;">
+          <li>本量表共有 <strong>35 題</strong>（分為 (一) 至 (五) 五個部分）。</li>
+          <li>整份測驗限時 <strong>10 分鐘</strong>，時間結束將自動交卷。</li>
+          <li>請依照您面對衝突時的真實反應，選擇最符合的選項。</li>
+        </ul>
+      </div>
+      <div class="input-group">
+        <label for="user-name">受測者姓名 / 編號</label>
+        <input type="text" id="user-name" placeholder="請輸入您的姓名或編號" autocomplete="off">
+        <div id="name-error" class="error-msg hidden">請先輸入姓名或編號再開始測驗</div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="startQuiz()">開始測驗</button>
+    </div>
+
+    <!-- 2. 測驗畫面 -->
+    <div id="quiz-screen" class="hidden">
+      <div class="header">
+        <div class="progress-info">
+          <span id="section-badge" class="section-badge">第 (一) 部分</span>
+          <span id="progress">第 1 / 35 題</span>
+        </div>
+        <span id="timer" class="timer">10:00</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="progress-bar" class="progress-bar-fill"></div>
+      </div>
+      <div id="question" class="question"></div>
+      <div id="options" class="options"></div>
+      <div class="nav-footer">
+        <button id="prev-btn" class="btn btn-secondary" onclick="prevQuestion()">上一題</button>
+        <button id="next-btn" class="btn btn-primary" onclick="nextQuestion()">下一題</button>
+      </div>
+    </div>
+
+    <!-- 3. 傳送中畫面 -->
+    <div id="submitting-screen" class="result-box hidden">
+      <div class="spinner"></div>
+      <h2 style="margin: 0 0 8px;">正在送出答卷...</h2>
+      <p style="color: #64748b; margin: 0;">請稍候，請勿關閉此視窗</p>
+    </div>
+
+    <!-- 4. 完成畫面（僅顯示完成作答，不顯示分數） -->
+    <div id="result-screen" class="result-box hidden">
+      <div class="check-icon">✓</div>
+      <h2 id="result-title" style="margin: 0 0 10px;">完成作答</h2>
+      <p id="result-desc" style="color: #64748b; margin: 0 0 20px;">您的答卷已成功送出，感謝您的參與！</p>
+      <div id="submit-error-box" class="hidden" style="margin-bottom: 16px;">
+        <p class="error-msg" style="margin-bottom: 12px;">網路連線異常，送出失敗，請點擊下方按鈕重試。</p>
+        <button class="btn btn-primary" onclick="retrySubmit()">重新送出</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // 【重要設定】請將下方網址替換成你部署完成的 Google Apps Script 網頁應用程式網址
+    // =====================================================================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwqa6sRRwTcltxdgnCVk29fp_TaYfwZ51AtXiaAPwEp_pXWftgD7I7XDzSpZILZTgyg4A/exec";
+
+    // 完整 35 題題庫
+    const questions = [
+  {
+    "section": "(一)",
+    "num": 1,
+    "question": "當面對衝突時，要我克制怒氣還算容易。"
+  },
+  {
+    "section": "(一)",
+    "num": 2,
+    "question": "當發生衝突、爭執時，我常是那個最先閉嘴的人。"
+  },
+  {
+    "section": "(一)",
+    "num": 3,
+    "question": "面對衝突時，我會提議一項折衷方案以打開僵局。"
+  },
+  {
+    "section": "(一)",
+    "num": 4,
+    "question": "通常，如果有人跟我意見不合，我就會乾脆離他遠一點。"
+  },
+  {
+    "section": "(一)",
+    "num": 5,
+    "question": "當衝突發生時，通常我都會避開那些好辯者，因為他們只會讓我的日子更悲慘。"
+  },
+  {
+    "section": "(一)",
+    "num": 6,
+    "question": "我覺得，與其去處理衝突還不如避免衝突。"
+  },
+  {
+    "section": "(一)",
+    "num": 7,
+    "question": "對我來說，沒有任何衝突事件會重要到必須為它堅持奮戰。"
+  },
+  {
+    "section": "(二)",
+    "num": 1,
+    "question": "當衝突發生時，即使別人的想法和我不同，我還是希望他最好依照我的想法來做。"
+  },
+  {
+    "section": "(二)",
+    "num": 2,
+    "question": "我覺得，「權力」通常可以戰勝「權利」。"
+  },
+  {
+    "section": "(二)",
+    "num": 3,
+    "question": "面對衝突時，我常秉持「與其讓敵人逃逸還不如征服敵人」的信念。"
+  },
+  {
+    "section": "(二)",
+    "num": 4,
+    "question": "我認為，面對衝突就像上場打戰一樣，而這個戰場是屬於那些秉持「必勝」 信念的人的"
+  },
+  {
+    "section": "(二)",
+    "num": 5,
+    "question": "其實，我覺得只要自己堅持到底，最後棄甲投降的一定是別人。"
+  },
+  {
+    "section": "(二)",
+    "num": 6,
+    "question": "面對衝突時，只要你的立場行得正、站得穩，你一定能在這場衝突事件中獲勝得。"
+  },
+  {
+    "section": "(二)",
+    "num": 7,
+    "question": "我認為，面對衝突的結果只有兩種，不是勝利者就是失敗者。"
+  },
+  {
+    "section": "(三)",
+    "num": 1,
+    "question": "當面對衝突時，我認為溫柔的言辭更勝堅定的心。"
+  },
+  {
+    "section": "(三)",
+    "num": 2,
+    "question": "面對衝突時，我常以婉轉溫和的言辭讓事情更圓滑的處理。"
+  },
+  {
+    "section": "(三)",
+    "num": 3,
+    "question": "面對衝突時，我常覺得應當心懷慈悲，但不一定要寬恕你的敵人。"
+  },
+  {
+    "section": "(三)",
+    "num": 4,
+    "question": "我覺得，當面對衝突時，說好聽的話，可以得到好處，自己又不會少一塊肉。"
+  },
+  {
+    "section": "(三)",
+    "num": 5,
+    "question": "面對衝突時，我常以溫柔的言辭來確保和諧的關係。"
+  },
+  {
+    "section": "(三)",
+    "num": 6,
+    "question": "面對衝突時，我覺得，「溫和」比「強勢」更能獲得勝利。"
+  },
+  {
+    "section": "(三)",
+    "num": 7,
+    "question": "面對衝突時，我覺得「以德報怨」也沒什麼不好。"
+  },
+  {
+    "section": "(四)",
+    "num": 1,
+    "question": "面對衝突時，如果別人打我一下，我會以牙還牙。"
+  },
+  {
+    "section": "(四)",
+    "num": 2,
+    "question": "我覺得，凡事「有總比沒有好」。"
+  },
+  {
+    "section": "(四)",
+    "num": 3,
+    "question": "我覺得，雙方如果公平互惠，根本就不可能會有爭執。"
+  },
+  {
+    "section": "(四)",
+    "num": 4,
+    "question": "我覺得，當面對衝突時，「一報還一報」才是一個公平的遊戲規則。"
+  },
+  {
+    "section": "(四)",
+    "num": 5,
+    "question": "面對可能的衝突時，我會以送禮來贏得好人情。"
+  },
+  {
+    "section": "(四)",
+    "num": 6,
+    "question": "面對衝突時，對我來說，能得到一點自己想要的東西總強過一無所穫。"
+  },
+  {
+    "section": "(四)",
+    "num": 7,
+    "question": "面對衝突時，只要雙方各退一步，很容易就能達成和解。"
+  },
+  {
+    "section": "(五)",
+    "num": 1,
+    "question": "面對衝突時，我覺得只要大家理智一點，問題就好解決了。"
+  },
+  {
+    "section": "(五)",
+    "num": 2,
+    "question": "我認為，「真理」通常只在書上才有，而且不代表多數人的意見。"
+  },
+  {
+    "section": "(五)",
+    "num": 3,
+    "question": "我覺得，任何事都不可能由⼀⼈獨力完成的，每⼈都有某部分貢獻。"
+  },
+  {
+    "section": "(五)",
+    "num": 4,
+    "question": "我覺得，當面對衝突時，只有願意放棄己見的人才會從中得利。"
+  },
+  {
+    "section": "(五)",
+    "num": 5,
+    "question": "對我來說，公開而且坦然面對衝突，是解決衝突的不二法門。"
+  },
+  {
+    "section": "(五)",
+    "num": 6,
+    "question": "面對衝突時，我常以率直、誠懇與信任來幫助自己面對一切困難。"
+  },
+  {
+    "section": "(五)",
+    "num": 7,
+    "question": "當衝突發生時，我認為真理會越辯越明。"
+  }
+];
+
+    const scaleOptions = [
+      { label: "非常符合", score: 5 },
+      { label: "符合", score: 4 },
+      { label: "偶爾", score: 3 },
+      { label: "不符合", score: 2 },
+      { label: "非常不符合", score: 1 }
+    ];
+
+    const TOTAL_TIME = 600; // 10 分鐘 = 600 秒
+    let currentUser = "";
+    let currentIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let timeLeft = TOTAL_TIME;
+    let timerInterval = null;
+    let lastPayload = null;
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const submittingScreen = document.getElementById("submitting-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const userNameInput = document.getElementById("user-name");
+    const nameErrorEl = document.getElementById("name-error");
+    const sectionBadgeEl = document.getElementById("section-badge");
+    const progressEl = document.getElementById("progress");
+    const progressBarEl = document.getElementById("progress-bar");
+    const timerEl = document.getElementById("timer");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const resultTitleEl = document.getElementById("result-title");
+    const resultDescEl = document.getElementById("result-desc");
+    const submitErrorBox = document.getElementById("submit-error-box");
+
+    function startQuiz() {
+      const name = userNameInput.value.trim();
+      if (!name) {
+        nameErrorEl.classList.remove("hidden");
+        return;
+      }
+      nameErrorEl.classList.add("hidden");
+
+      currentUser = name;
+      currentIndex = 0;
+      userAnswers = new Array(questions.length).fill(null);
+      timeLeft = TOTAL_TIME;
+
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      timerEl.classList.remove("warning");
+
+      updateTimerDisplay();
+      showQuestion();
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+
+        if (timeLeft <= 60) {
+          timerEl.classList.add("warning");
+        }
+        if (timeLeft <= 0) {
+          endQuiz(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      timerEl.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function showQuestion() {
+      const q = questions[currentIndex];
+      sectionBadgeEl.textContent = `第 ${q.section} 部分`;
+      progressEl.textContent = `第 ${currentIndex + 1} / ${questions.length} 題`;
+      progressBarEl.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+      questionEl.textContent = `${q.num}. ${q.question}`;
+
+      optionsEl.innerHTML = "";
+      scaleOptions.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        if (userAnswers[currentIndex] === opt.score) {
+          btn.classList.add("selected");
+        }
+        btn.textContent = opt.label;
+        btn.onclick = () => selectAnswer(opt.score);
+        optionsEl.appendChild(btn);
+      });
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.textContent = currentIndex === questions.length - 1 ? "完成交卷" : "下一題";
+      nextBtn.disabled = userAnswers[currentIndex] === null;
+    }
+
+    function selectAnswer(score) {
+      userAnswers[currentIndex] = score;
+      showQuestion();
+      if (currentIndex < questions.length - 1) {
+        setTimeout(() => {
+          currentIndex++;
+          showQuestion();
+        }, 180);
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        showQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        showQuestion();
+      } else {
+        endQuiz(false);
+      }
+    }
+
+    function endQuiz(isTimeUp) {
+      clearInterval(timerInterval);
+
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+      const usedTime = TOTAL_TIME - timeLeft;
+      const usedMin = Math.floor(usedTime / 60);
+      const usedSec = usedTime % 60;
+
+      const sections = ["(一)", "(二)", "(三)", "(四)", "(五)"];
+      const sectionScores = {};
+      sections.forEach(s => sectionScores[s] = 0);
+
+      questions.forEach((q, idx) => {
+        if (userAnswers[idx] !== null) {
+          sectionScores[q.section] += userAnswers[idx];
+        }
+      });
+
+      lastPayload = {
+        name: currentUser,
+        submittedAt: new Date().toLocaleString("zh-TW", { hour12: false }),
+        status: isTimeUp ? "時間到自動交卷" : "正常交卷",
+        duration: `${usedMin}分${usedSec}秒`,
+        answeredCount: `${answeredCount}/35`,
+        score1: sectionScores["(一)"],
+        score2: sectionScores["(二)"],
+        score3: sectionScores["(三)"],
+        score4: sectionScores["(四)"],
+        score5: sectionScores["(五)"],
+        answers: userAnswers.map(a => a !== null ? a : "")
+      };
+
+      sendToGoogleSheet(lastPayload, isTimeUp);
+    }
+
+    async function sendToGoogleSheet(payload, isTimeUp) {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      submittingScreen.classList.remove("hidden");
+
+      try {
+        // 使用 text/plain 避免瀏覽器 CORS 預檢請求被阻擋
+        await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        submittingScreen.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+        submitErrorBox.classList.add("hidden");
+
+        resultTitleEl.textContent = "完成作答";
+        resultDescEl.textContent = isTimeUp
+          ? "作答時間已結束，系統已自動送出您的答卷，感謝您的參與！"
+          : "您的答卷已成功送出，感謝您的參與！";
+      } catch (err) {
+        submittingScreen.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+        resultTitleEl.textContent = "送出未完成";
+        resultDescEl.textContent = "目前無法連線至伺服器。";
+        submitErrorBox.classList.remove("hidden");
+      }
+    }
+
+    function retrySubmit() {
+      if (lastPayload) {
+        sendToGoogleSheet(lastPayload, lastPayload.status === "時間到自動交卷");
+      }
+    }
+  </script>
+</body>
+</html>
